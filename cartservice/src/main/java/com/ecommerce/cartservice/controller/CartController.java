@@ -1,6 +1,7 @@
 package com.ecommerce.cartservice.controller;
 
 import com.ecommerce.cartservice.dto.AddToCartRequest;
+import com.ecommerce.cartservice.dto.CartResponse;
 import com.ecommerce.cartservice.dto.UpdateCartItemRequest;
 import com.ecommerce.cartservice.entity.Cart;
 import com.ecommerce.cartservice.service.CartService;
@@ -25,7 +26,7 @@ public class CartController {
     }
 
     @GetMapping("/{userEmail}")
-    public Cart getCart(@PathVariable String userEmail){
+    public CartResponse getCart(@PathVariable String userEmail){
         return cartService.getCart(userEmail);
 
 
@@ -43,6 +44,13 @@ public class CartController {
 
         cartService.updateCart(updateCartItemRequest);
         return "Product Updated Successfully";
+    }
+    @DeleteMapping("/{userEmail}")
+    public String clearCart(@PathVariable String userEmail){
+
+        cartService.clearCart(userEmail);
+
+        return  "Cart Cleared successfully";
     }
 
 

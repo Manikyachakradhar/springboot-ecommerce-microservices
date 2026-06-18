@@ -1,8 +1,6 @@
 package com.ecommerce.cartservice.service;
 
-import com.ecommerce.cartservice.dto.AddToCartRequest;
-import com.ecommerce.cartservice.dto.ProductResponse;
-import com.ecommerce.cartservice.dto.UpdateCartItemRequest;
+import com.ecommerce.cartservice.dto.*;
 import com.ecommerce.cartservice.entity.Cart;
 import com.ecommerce.cartservice.entity.CartItem;
 import com.ecommerce.cartservice.exception.CartNotFoundException;
@@ -71,10 +69,22 @@ public class CartService {
 
     }
 
-    public Cart getCart(String userEmail) {
+    public CartResponse getCart(String userEmail) {
         Cart cart=cartRepository.findByUserEmail(userEmail)
                 .orElseThrow(()->new CartNotFoundException("Cart Not found"));
-        return cart;
+        return new CartResponse(
+                cart.getId(),
+                cart.getUserEmail(),
+                cart.getTotalAmount(),
+                cart.getCartItemList().stream()
+                        .map(i -> new CartItemResponse(
+                                i.getProductId(),
+                                i.getProductName(),
+                                i.getQuantity(),
+                                i.getPriceAtPurchase()
+                        ))
+                        .toList()
+        );
     }
 
     @Transactional
@@ -124,5 +134,16 @@ public class CartService {
 
 
 
+    }
+
+    @Transactional
+    public void clearCart(String userEmail) {
+
+        Cart cart=cartRepository.findByUserEmail(userEmail).orElseThrow(()->
+                new CartNotFoundException("Cart Not Found"));
+
+        cart.getCartItemList().clear();
+        cart.setTotalAmount(0);
+        cartRepository.save(cart);
     }
 }
